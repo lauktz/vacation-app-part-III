@@ -54,3 +54,24 @@ vacation-app-part-I-main/env/
 
 # CREDENTIALS file (contains passwords)
 CREDENTIALS.md
+
+# Docker volumes (local data only)
+mysql_data/
+
+# Docker build context (if created)
+.dockerignore.backup
+
+# React build artifacts
+react-app/my-app-v3-token/dist/
+react-app/my-app-v3-token/build/
+
+# Coverage and test reports
+coverage/
+*.coverage
+htmlcov/
+.pytest_cache/
+
+# IDE
+.idea/
+*.iml
+*.sublime-*

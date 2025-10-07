@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.db
+my_vacations_db.db
+my_db.db
+.git
+.gitignore
+*.md
+.env
+.vscode
+.DS_Store
+

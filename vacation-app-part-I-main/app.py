@@ -4,6 +4,7 @@ from flask import request, jsonify
 from werkzeug.utils import secure_filename
 import os
 from flask_cors import CORS
+from db_config import init_database
 from models.role_model import Role
 from models.user_model import User
 from routes.user_routes import auth_bp
@@ -13,6 +14,7 @@ from routes.vacation_routes import vacation_bp
 from models.like_model import Like
 from routes.like_routes import like_bp
 from routes.countries_route import country_bp
+from routes.statistics_routes import statistics_bp
 
 
 
@@ -23,7 +25,11 @@ CORS(app)
 
 # app.register_blueprint(role_bp)
 
-# create database and table  
+# Initialize MySQL database
+print("Initializing MySQL database...")
+init_database()
+
+# Create database tables
 Role.create_table()
 User.create_table()
 #load the default roles admin and user
@@ -38,6 +44,13 @@ print("Vacations table created.")
 Like.create_table()
 print("Likes table created.")
 
+# Run seed data to populate initial data
+try:
+    import seed_data
+    print("Seed data executed successfully.")
+except Exception as e:
+    print(f"Warning: Could not execute seed_data: {e}")
+
 
 
 
@@ -45,10 +58,11 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(vacation_bp)
 app.register_blueprint(like_bp)
 app.register_blueprint(country_bp)
+app.register_blueprint(statistics_bp)
 
 @app.route("/")
 def root():
-    return {"status": "ok", "msg": "Flask API running", "port": 5003}, 200
+    return {"status": "ok", "msg": "Flask API running", "port": 5004}, 200
 
 # Serve images from the images directory
 @app.route('/images/<path:filename>')

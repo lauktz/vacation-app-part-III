@@ -1,23 +1,24 @@
-import sqlite3
+from db_config import get_db_connection
 
 class Country:
     @staticmethod
     def get_db_connection():
-        return sqlite3.connect('my_vacations_db.db')
+        return get_db_connection()
 
     @staticmethod
     def create_table():
         print("Creating countries table...")
-        with Country.get_db_connection() as connection:
-            cursor = connection.cursor()
-            sql = '''
-                CREATE TABLE IF NOT EXISTS countries (
-                    country_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    country_name TEXT NOT NULL UNIQUE
-                )
-            '''
-            cursor.execute(sql)
-            cursor.close()
+        connection = Country.get_db_connection()
+        cursor = connection.cursor()
+        sql = '''
+            CREATE TABLE IF NOT EXISTS countries (
+                country_id INT PRIMARY KEY AUTO_INCREMENT,
+                country_name VARCHAR(100) NOT NULL UNIQUE
+            )
+        '''
+        cursor.execute(sql)
+        cursor.close()
+        connection.close()
 
     @staticmethod
     def insert_default_countries():
@@ -26,35 +27,40 @@ class Country:
             'Argentina', 'Brazil', 'Mexico', 'Portugal', 'Thailand'
         ]
 
-        with Country.get_db_connection() as connection:
-            cursor = connection.cursor()
-            for name in countries:
-                cursor.execute('SELECT * FROM countries WHERE country_name = ?', (name,))
-                if cursor.fetchone() is None:
-                    cursor.execute('INSERT INTO countries (country_name) VALUES (?)', (name,))
-            connection.commit()
-            cursor.close()
+        connection = Country.get_db_connection()
+        cursor = connection.cursor()
+        for name in countries:
+            cursor.execute('SELECT * FROM countries WHERE country_name = %s', (name,))
+            if cursor.fetchone() is None:
+                cursor.execute('INSERT INTO countries (country_name) VALUES (%s)', (name,))
+        connection.commit()
+        cursor.close()
+        connection.close()
 
     @staticmethod
     def get_all_countries():
-        with Country.get_db_connection() as connection:
-            cursor = connection.cursor()
-            cursor.execute('SELECT * FROM countries')
-            rows = cursor.fetchall()
-            cursor.close()
-            return [{'country_id': row[0], 'country_name': row[1]} for row in rows]
+        connection = Country.get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute('SELECT * FROM countries')
+        countries = cursor.fetchall()
+        cursor.close()
+        connection.close()
+        return countries
 
     @staticmethod
     def add_country(country_name):
-        with Country.get_db_connection() as connection:
-            cursor = connection.cursor()
-            # Check if country already exists
-            cursor.execute('SELECT * FROM countries WHERE country_name = ?', (country_name,))
-            if cursor.fetchone() is not None:
-                raise ValueError(f"Country '{country_name}' already exists")
-            
-            cursor.execute('INSERT INTO countries (country_name) VALUES (?)', (country_name,))
-            connection.commit()
-            country_id = cursor.lastrowid
+        connection = Country.get_db_connection()
+        cursor = connection.cursor()
+        # Check if country already exists
+        cursor.execute('SELECT * FROM countries WHERE country_name = %s', (country_name,))
+        if cursor.fetchone() is not None:
             cursor.close()
-            return {'country_id': country_id, 'country_name': country_name}
+            connection.close()
+            raise ValueError(f"Country '{country_name}' already exists")
+        
+        cursor.execute('INSERT INTO countries (country_name) VALUES (%s)', (country_name,))
+        connection.commit()
+        country_id = cursor.lastrowid
+        cursor.close()
+        connection.close()
+        return {'country_id': country_id, 'country_name': country_name}

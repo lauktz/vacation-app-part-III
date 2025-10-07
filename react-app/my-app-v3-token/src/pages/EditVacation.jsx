@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getVacations, updateVacation, deleteVacation } from '../api/apiVacations';
+import { API_URL } from '../api/api';
 import {
   Box, Typography, Grid, Card, CardContent, CardMedia, CardActions, Button, TextField, CircularProgress, Alert, Container, Chip
 } from '@mui/material';
@@ -148,7 +149,7 @@ const EditVacation = () => {
                       component="img"
                       height="180"
                       image={(vac.image_filename && !String(vac.image_filename).startsWith('http'))
-                        ? `http://localhost:5003/images/${vac.image_filename}`
+                        ? `${API_URL}/images/${vac.image_filename}`
                         : (vac.image_url || vac.image_filename)}
                       alt={vac.destination || 'Vacation'}
                       onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/300x180?text=No+Image'; }}

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5003";
+import { API_URL } from './api';
 
 // Helper function to get token from localStorage
 const getAuthToken = () => {

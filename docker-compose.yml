@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: vacations_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vacations_db
+      MYSQL_USER: vacations_user
+      MYSQL_PASSWORD: vacations_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - vacations_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Flask Backend API
+  flask_backend:
+    build:
+      context: ./vacation-app-part-I-main
+      dockerfile: Dockerfile
+    container_name: vacations_flask
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_USER: vacations_user
+      DB_PASSWORD: vacations_pass
+      DB_NAME: vacations_db
+      DB_PORT: 3306
+      FLASK_ENV: production
+    ports:
+      - "5004:5003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - vacations_network
+    volumes:
+      - ./vacation-app-part-I-main/images:/app/images
+
+  # React Frontend
+  react_frontend:
+    build:
+      context: ./react-app/my-app-v3-token
+      dockerfile: Dockerfile
+    container_name: vacations_react
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - flask_backend
+    networks:
+      - vacations_network
+
+networks:
+  vacations_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+

@@ -8,6 +8,7 @@ import About from './pages/About'
 import Vacations from './pages/Vacations'
 import AddVacation from './pages/AddVacation'
 import EditVacation from './pages/EditVacation'
+import Statistics from './pages/Statistics'
 import Login from './components/Login/Login'
 import Register from './components/Register/Register'
 
@@ -26,6 +27,7 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
       {isAdmin && <Route path="/add-vacation" element={<AddVacation />} />}
       {isAdmin && <Route path="/edit-vacation/:id" element={<EditVacation />} />}
+      {isAdmin && <Route path="/statistics" element={<Statistics />} />}
     </Routes>
   );
 }

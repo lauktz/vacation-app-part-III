@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5003";
+import { API_URL } from './api';
 
 export const getLikesCount = async () => {
   const response = await fetch(`${API_URL}/likes/counts`, {

@@ -1,426 +1,402 @@
-# 🌴 Vacation Management System
+# 🏖️ Vacation Management System - Part III
 
-A full-stack vacation management application built with **React** (frontend) and **Flask** (backend). Users can browse, like, and filter vacations, while admins can manage vacation listings, countries, and users.
-
----
-
-## 📋 Table of Contents
-
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Setup Instructions](#setup-instructions)
-- [API Endpoints](#api-endpoints)
-- [User Credentials](#user-credentials)
-- [Screenshots](#screenshots)
-- [Project Requirements](#project-requirements)
+Full Stack vacation management system built with Flask, React, and MySQL, fully dockerized and production-ready.
 
 ---
 
-## ✨ Features
+## 📋 Project Description
 
-### 👤 User Features
-- **Browse Vacations**: View all available vacation packages with images, descriptions, prices, and dates
-- **Search & Filter**: 
-  - Search by destination or description
-  - Filter by price range (slider)
-  - Filter by category (Culture, Adventure, Nature, Food & Wine, Urban, Travel)
-  - Show only liked vacations
-- **Like System**: Like/unlike vacations and see total likes per vacation
-- **Responsive Design**: Beautiful, modern UI with Material-UI components
-- **Authentication**: Secure login/register with JWT tokens
-- **Auto-complete Credentials**: Browser password manager support
-
-### 👨‍💼 Admin Features
-- **Vacation Management**: 
-  - Add new vacations with image upload or URL
-  - Edit existing vacations
-  - Delete vacations with confirmation
-- **Country Management**: Add new countries on-the-fly
-- **Admin Dashboard**: Special navigation for admin operations
-- **Real-time Updates**: Changes reflect immediately across the system
-
-### 🎨 UI/UX Features
-- Clean, modern design with gradient backgrounds
-- Hover effects and smooth transitions
-- Category-based icons for each vacation type
-- Responsive grid layout (3 vacations per row on desktop)
-- Image optimization and fallback handling
-- Dynamic filtering with instant results
+Full Stack system that allows:
+- **Users**: Register, login, view available vacations, and like them
+- **Administrators**: Manage vacations (create, edit, delete) and view detailed statistics
+- **Database**: MySQL with persistent data
+- **Deployment**: Fully containerized with Docker Compose
 
 ---
 
-## 🛠️ Tech Stack
+## 🏗️ Architecture
 
-### Frontend (React Application)
-- **React 18** - Modern UI library with hooks
-- **Vite 7.1** - Fast build tool and dev server with HMR (Hot Module Replacement)
-- **Material-UI (MUI) v6** - Comprehensive component library
-  - Box, Card, TextField, Button, Grid, Slider, Select, Chip, etc.
-  - Icons: Material Icons (Favorite, Search, BeachAccess, etc.)
-- **React Router v6** - Declarative client-side routing
-  - Routes: Home, Vacations, Login, Register, About, Add/Edit Vacation
-- **Context API** - Global state management for authentication
-  - UserProvider/useUser hook for auth state
-- **Fetch API** - HTTP requests to Flask backend
-  - Service layer with dedicated API modules (apiVacations, apiCountries, apiLikes)
-- **CSS Modules** - Scoped component styling
-- **FormData API** - File uploads for vacation images
+```
+Docker Compose
+├── MySQL (port 3307)        - Database
+├── Flask (port 5004)        - REST API Backend
+└── React (port 80)          - SPA Frontend
+```
 
-### Backend (Flask REST API)
-- **Python 3.13** - Programming language
-- **Flask 3.1.1** - Lightweight web framework
-- **SQLite** - File-based relational database (alternative to MySQL)
-- **Flask-CORS 4.0** - Cross-origin resource sharing for React integration
-- **PyJWT 2.8** - JSON Web Token authentication
-- **Werkzeug 3.1** - Password hashing (pbkdf2:sha256)
-- **Blueprint Architecture** - Modular route organization
+---
 
-### Architecture Patterns
-- **Layered Architecture**: 
-  - Models (Data Access Layer)
-  - Controllers (Business Logic Layer)
-  - Routes (Presentation/API Layer)
-- **RESTful API Design**: Standard HTTP methods (GET, POST, PUT, DELETE)
-- **JWT Authentication**: Stateless token-based auth
-- **Role-based Access Control (RBAC)**: Admin vs User permissions
+## 🚀 Installation and Execution
+
+### Prerequisites
+
+- **Docker Desktop** installed and running
+- **Available ports**: 80, 5004, 3307
+
+### Step 1: Clone or download the project
+
+```bash
+cd project-III
+```
+
+### Step 2: Start the entire system
+
+```bash
+docker compose up -d
+```
+
+This will start:
+- MySQL with the `vacations_db` database
+- Flask Backend at `http://localhost:5004`
+- React Frontend at `http://localhost`
+
+### Step 3: Wait for MySQL to be ready (30-60 seconds)
+
+```bash
+docker compose ps
+```
+
+Wait until all containers are `healthy` or `running`.
+
+### Step 4: Open the application
+
+🌐 **Frontend**: [http://localhost](http://localhost)
+
+🔌 **Backend API**: [http://localhost:5004](http://localhost:5004)
+
+---
+
+## 👤 Test Users
+
+### Admin User:
+- **Email**: `laura-admin@johnbryce.com`
+- **Password**: `@dmin!77`
+- **Privileges**: View statistics, create/edit/delete vacations
+
+### Regular Users:
+- **Email**: `ckent@gmail.com` / **Password**: `password123`
+- **Email**: `mrelephant@gmail.com` / **Password**: `password123`
+- **Privileges**: View vacations, like them, edit profile
+
+---
+
+## 📊 New Features - Part III
+
+### ✅ 1. Statistics API (Admin Only)
+
+Implemented endpoints:
+- `GET /api/statistics/vacations` - Past/ongoing/future vacations
+- `GET /api/statistics/users` - Total registered users
+- `GET /api/statistics/likes` - Total likes in the system
+- `GET /api/statistics/likes-per-destination` - Like distribution by destination
+
+**Security**: All endpoints require JWT token and Admin role.
+
+### ✅ 2. Migration to MySQL
+
+- Migrated from SQLite to MySQL 8.0
+- Connection pooling for better performance
+- Configuration via environment variables
+- Data persistence with Docker Volumes
+
+### ✅ 3. Statistics Dashboard (React)
+
+Admin-exclusive page with:
+- 📊 Key metrics (users, likes, vacations)
+- 📈 Temporal vacation distribution
+- 🏆 Most popular destinations ranking
+- 🎨 Modern design with Material-UI
+
+### ✅ 4. Complete Dockerization
+
+- Dockerfile for Flask Backend
+- Dockerfile for React Frontend (multi-stage build with Nginx)
+- Docker Compose for orchestration
+- Containerized MySQL with healthchecks
+- Volumes for data and image persistence
 
 ---
 
 ## 📁 Project Structure
 
 ```
-React-Python-Flask-Vacation-Project-master/
-├── vacation-app-part-I-main/          # Backend (Flask)
-│   ├── app.py                         # Main Flask application
-│   ├── my_vacations_db.db            # SQLite database
-│   ├── requirements.txt              # Python dependencies
-│   ├── seed_data.py                  # Database seeding script
-│   ├── auth_decorator.py             # JWT authentication decorators
-│   ├── env_config.py                 # Environment configuration
-│   ├── models/                       # Database models
-│   │   ├── user_model.py
-│   │   ├── vacation_model.py
-│   │   ├── country_model.py
-│   │   ├── like_model.py
-│   │   └── role_model.py
-│   ├── controllers/                  # Business logic
-│   │   ├── user_controller.py
+project-III/
+├── docker-compose.yml               # Service orchestration
+├── Database/
+│   └── vacations_db_export.sql     # MySQL export with data
+├── vacation-app-part-I-main/        # Flask Backend
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── app.py
+│   ├── db_config.py                # MySQL configuration
+│   ├── controllers/
+│   │   ├── statistics_controller.py  # NEW - Statistics
 │   │   ├── vacation_controller.py
-│   │   ├── country_controller.py
+│   │   ├── user_controller.py
 │   │   └── like_controller.py
-│   ├── routes/                       # API routes (Blueprints)
-│   │   ├── user_routes.py
+│   ├── routes/
+│   │   ├── statistics_routes.py     # NEW - Stats routes
 │   │   ├── vacation_routes.py
-│   │   ├── countries_route.py
+│   │   ├── user_routes.py
 │   │   └── like_routes.py
-│   └── images/                       # Vacation images
-│
-├── react-app/my-app-v3-token/        # Frontend (React)
-│   ├── src/
-│   │   ├── App.jsx                   # Main app component
-│   │   ├── main.jsx                  # Entry point
-│   │   ├── components/               # Reusable components
-│   │   │   ├── Login/
-│   │   │   ├── Register/
-│   │   │   └── NavBar/
-│   │   ├── pages/                    # Page components
-│   │   │   ├── Home.jsx
-│   │   │   ├── Vacations.jsx
-│   │   │   ├── AddVacation.jsx
-│   │   │   ├── EditVacation.jsx
-│   │   │   └── About.jsx
-│   │   ├── contexts/                 # Context providers
-│   │   │   └── Context.jsx
-│   │   └── api/                      # API service layer
-│   │       ├── api.js
-│   │       ├── apiVacations.js
-│   │       ├── apiCountries.js
-│   │       ├── apiLikes.js
-│   │       └── apiLikesCount.js
-│   ├── package.json
-│   └── vite.config.js
-│
-├── .gitignore                        # Git ignore rules
-└── README.md                         # This file
+│   ├── models/                      # All migrated to MySQL
+│   └── images/                      # Vacation images
+└── react-app/my-app-v3-token/       # React Frontend
+    ├── Dockerfile
+    ├── package.json
+    ├── src/
+    │   ├── pages/
+    │   │   ├── Statistics.jsx       # NEW - Dashboard
+    │   │   ├── Vacations.jsx
+    │   │   ├── AddVacation.jsx
+    │   │   ├── EditVacation.jsx
+    │   │   ├── Home.jsx
+    │   │   └── About.jsx
+    │   ├── components/
+    │   │   ├── Login/
+    │   │   ├── Register/
+    │   │   └── NavBar/
+    │   └── api/
+    │       ├── apiStatistics.js     # NEW - Statistics API
+    │       ├── apiVacations.js
+    │       ├── apiLikes.js
+    │       └── api.js
+    └── nginx.conf
 ```
 
 ---
 
-## 🚀 Setup Instructions
+## 🛠️ Useful Commands
 
-### Prerequisites
-- **Python 3.9+**
-- **Node.js 16+** and npm
-- **Git**
+### View container status:
+```bash
+docker compose ps
+```
 
-### Backend Setup (Flask)
+### View logs in real-time:
+```bash
+docker compose logs -f
+```
 
-1. **Navigate to backend directory:**
-   ```bash
-   cd vacation-app-part-I-main
-   ```
+### Stop everything (without deleting data):
+```bash
+docker compose stop
+```
 
-2. **Create and activate virtual environment:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+### Start again:
+```bash
+docker compose start
+```
 
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Restart a specific service:
+```bash
+docker compose restart flask_backend
+```
 
-4. **Run the Flask server:**
-   ```bash
-   python3 app.py
-   ```
-   Server will run on: `http://localhost:5003`
+### Stop and remove containers (data persists):
+```bash
+docker compose down
+```
 
-5. **Seed the database (first time only):**
-   ```bash
-   python3 seed_data.py
-   ```
+### ⚠️ Delete EVERYTHING including data:
+```bash
+docker compose down -v
+```
 
-### Frontend Setup (React + Vite)
+### Access MySQL from terminal:
+```bash
+docker compose exec mysql mysql -uroot -proot vacations_db
+```
 
-1. **Navigate to frontend directory:**
-   ```bash
-   cd react-app/my-app-v3-token
-   ```
+### Export database:
+```bash
+docker compose exec -T mysql mysqldump -uroot -proot vacations_db > backup.sql
+```
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-   This will install:
-   - React 18.3
-   - React Router DOM 7.1
-   - Material-UI (MUI) v6
-   - Vite 7.1
-   - And all other dependencies from `package.json`
-
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   - App will run on: `http://localhost:5174` (or 5173)
-   - Vite provides Hot Module Replacement (HMR) for instant updates
-   - The app will automatically open in your browser
-
-4. **Build for production (optional):**
-   ```bash
-   npm run build
-   ```
-   This creates an optimized production build in the `dist/` folder
+### Import database:
+```bash
+docker compose exec -T mysql mysql -uroot -proot vacations_db < Database/vacations_db_export.sql
+```
 
 ---
 
-## ⚛️ React Application Details
+## 🔐 Security
 
-### Component Architecture
-
-#### Pages
-- **Home.jsx** - Landing page with hero section and call-to-action
-- **Vacations.jsx** - Main vacation browsing page with filters and search
-- **AddVacation.jsx** - Admin form to create new vacations
-- **EditVacation.jsx** - Admin page to edit/delete vacations
-- **About.jsx** - Team information and photo gallery
-
-#### Components
-- **NavBar.jsx** - Navigation bar with role-based menu items
-- **Login.jsx** - User authentication form
-- **Register.jsx** - User registration form
-
-#### Context
-- **Context.jsx** - Global authentication state using React Context API
-  - Manages: user, token, isAuthenticated, isAdmin, isUser
-  - Functions: login, logout, register, updateUser
-  - Persists auth state in localStorage
-
-#### API Service Layer
-- **api.js** - Core API utilities (auth headers, login, register, image upload)
-- **apiVacations.js** - Vacation CRUD operations
-- **apiCountries.js** - Country operations
-- **apiLikes.js** - Like/unlike operations
-- **apiLikesCount.js** - Get likes count for vacations
-
-### Key Features Implementation
-
-#### Advanced Filtering System
-The Vacations page includes multiple filters that work together:
-1. **Text Search** - Searches in destination and description fields
-2. **Price Range Slider** - Dynamic price filtering ($0-$5000)
-3. **Category Filter** - Automatically categorizes vacations based on keywords:
-   - 🏛️ Culture (cultural, art, history, museum, temples)
-   - 🏔️ Adventure (hiking, adventure, explore, trekking)
-   - 🏖️ Nature (beach, island, coastal, relaxation)
-   - 🍷 Food & Wine (wine, food, tasting, culinary)
-   - ✈️ Urban (night market, city, urban)
-   - ✈️ Travel (default category)
-4. **Liked Vacations** - Toggle to show only vacations with likes
-
-#### Image Handling
-- **Upload**: Admin can upload images via file input
-- **URL Support**: Can also use external image URLs
-- **Fallback**: Placeholder image if image fails to load
-- **Local Storage**: Images stored in `/vacation-app-part-I-main/images/`
-- **Serving**: Flask serves images via `/images/:filename` endpoint
-
-#### Authentication Flow
-1. User submits login credentials
-2. Backend validates and returns JWT token + user object
-3. Frontend stores token and user in localStorage
-4. Token included in Authorization header for protected routes
-5. Auto-logout on token expiration or invalid token
-
-#### Role-based UI
-- **Admin**: Sees "Add Vacation" and "Edit Vacation" buttons in navbar
-- **User**: Sees like/unlike buttons on vacation cards
-- **Guest**: Can browse vacations but cannot like or manage them
+- JWT tokens for authentication
+- Bcrypt for password hashing
+- CORS configured
+- Admin endpoints protected with decorators
+- Backend and frontend validation
 
 ---
 
-## 🔌 API Endpoints
+## 🧪 Testing with Postman
 
-### Authentication
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/register` | Register new user | ❌ |
-| POST | `/login` | Login user | ❌ |
+Base URL: `http://localhost:5004`
 
-### Vacations
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/vacations` | Get all vacations | ❌ |
-| GET | `/vacations/:id` | Get vacation by ID | ❌ |
-| POST | `/vacations` | Create vacation | ✅ Admin |
-| PUT | `/vacations/:id` | Update vacation | ✅ Admin |
-| DELETE | `/vacations/:id` | Delete vacation | ✅ Admin |
+### Public Endpoints:
+```
+GET  /                      - Health check
+GET  /vacations            - List vacations
+GET  /countries            - List countries
+POST /register             - Register user
+POST /login                - Login (get token)
+```
 
-### Countries
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/countries` | Get all countries | ❌ |
-| POST | `/countries` | Add new country | ✅ Admin |
+### Protected Endpoints (require token):
+```
+# Vacations (Admin only)
+POST   /vacations          - Create vacation
+PUT    /vacations/:id      - Edit vacation
+DELETE /vacations/:id      - Delete vacation
 
-### Likes
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/likes` | Like a vacation | ✅ User |
-| DELETE | `/likes` | Unlike a vacation | ✅ User |
-| GET | `/likes/:user_id` | Get user's liked vacations | ✅ |
-| GET | `/likes/counts` | Get likes count for all vacations | ❌ |
+# Likes
+POST   /likes              - Add like
+DELETE /likes              - Remove like
+GET    /likes/:user_id     - User's likes
 
-### Users
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/users` | Get all users | ✅ Admin |
-| GET | `/users/:id` | Get user by ID | ✅ Admin |
-| PUT | `/users/:id` | Update user | ✅ Admin |
-| DELETE | `/users/:id` | Delete user | ✅ Admin |
+# Statistics (Admin only)
+GET /api/statistics/vacations
+GET /api/statistics/users
+GET /api/statistics/likes
+GET /api/statistics/likes-per-destination
+```
 
-### Images
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/images/:filename` | Get vacation image | ❌ |
-| POST | `/upload-image` | Upload new image | ✅ Admin |
+**Required header:**
+```
+Authorization: Bearer <your_jwt_token>
+```
 
 ---
 
-## 🔑 User Credentials
+## 🗄️ Database
 
-### Admin User
-- **Email:** `laura-admin@johnbryce.com`
-- **Password:** `@dmin!77`
-- **Permissions:** Full access to manage vacations, countries, and users
+### Connection with MySQL Workbench:
 
-### Regular User
-- **Email:** `ckent@gmail.com`
-- **Password:** `mypass!!word9`
-- **Permissions:** View and like vacations
+- **Host**: `127.0.0.1`
+- **Port**: `3307`
+- **User**: `root`
+- **Password**: `root`
+- **Database**: `vacations_db`
 
-> **Note:** You can register new users through the app. Admins must be created via seed script or database.
-
----
-
-## 📸 Screenshots
-
-### Home Page
-Beautiful landing page with hero section and call-to-action
-
-### Vacations Page
-Grid layout with:
-- Search bar for filtering by destination/description
-- Price range slider
-- Category filter (Culture, Adventure, Nature, etc.)
-- Like/unlike functionality (users only)
-- Category icons for each vacation
-
-### Admin Features
-- Add Vacation: Form with image upload or URL input
-- Edit Vacation: Inline editing with all fields
-- Country Management: Add new countries on-the-fly
+### Tables:
+- `users` - System users
+- `roles` - Roles (Admin/User)
+- `countries` - Available countries
+- `vacations` - Vacations
+- `likes` - User likes on vacations
 
 ---
 
-## 📝 Project Requirements
+## 🐛 Troubleshooting
 
-### Database Schema
+### Containers won't start:
+```bash
+docker compose down
+docker compose up -d
+```
 
-#### Users Table
-- `user_id` (PK, Auto-increment)
-- `first_name`
-- `last_name`
-- `email` (unique)
-- `password` (hashed)
-- `role_id` (FK to Roles)
+### Frontend shows connection error:
+- Verify Flask is running: `curl http://localhost:5004/`
+- Check logs: `docker compose logs flask_backend`
 
-#### Roles Table
-- `role_id` (PK)
-- `role_name` (Admin/User)
+### MySQL won't accept connections:
+- Wait 30-60 seconds after `docker compose up`
+- Check healthcheck: `docker compose ps`
 
-#### Vacations Table
-- `vacation_id` (PK, Auto-increment)
-- `country_id` (FK to Countries)
-- `destination`
-- `description`
-- `start_date`
-- `end_date`
-- `price`
-- `image_filename`
+### Code changes don't reflect:
+```bash
+docker compose down
+docker compose build --no-cache
+docker compose up -d
+```
 
-#### Countries Table
-- `country_id` (PK, Auto-increment)
-- `country_name` (unique)
+### Port occupied (3307, 5004, or 80):
+```bash
+# See what process is using the port:
+lsof -i :5004
 
-#### Likes Table
-- `user_id` (FK to Users)
-- `vacation_id` (FK to Vacations)
-- Composite PK: (user_id, vacation_id)
+# Kill the process or change port in docker-compose.yml
+```
 
-### Business Rules
-1. **Authentication:**
-   - JWT-based authentication
-   - Tokens expire after 1 hour
-   - Admin and User roles
+---
 
-2. **Vacations:**
-   - Start date must be today or later (for new vacations)
-   - End date must be after start date
-   - Price range: $0 - $10,000
-   - Images stored locally or via URL
+## 📦 For Project Submission
 
-3. **Likes:**
-   - Users can like/unlike vacations
-   - One like per user per vacation
-   - Likes count visible to all
+### Included files:
+- ✅ `docker-compose.yml` - Orchestration
+- ✅ `Database/vacations_db_export.sql` - Database with data
+- ✅ Complete Flask project (no venv, no .db)
+- ✅ Complete React project (no node_modules, no dist)
+- ✅ `requirements.txt` - Python dependencies
+- ✅ `package.json` - Node dependencies
+- ✅ README with instructions
 
-4. **Admin Features:**
-   - Only admins can create/edit/delete vacations
-   - Only admins can add new countries
-   - Admins cannot like vacations
+### To run from scratch:
+```bash
+# 1. Extract ZIP
+unzip project-III.zip
+cd project-III
 
+# 2. Start system
+docker compose up -d
 
+# 3. Wait 60 seconds
 
+# 4. Open http://localhost
+```
+
+---
+
+## 👨‍💻 Developed by
+
+**Laura Katz**  
+John Bryce Academy - Full Stack Python Development  
+Part III - Final Project
+
+---
+
+## 📝 License
+
+Academic project - John Bryce Academy 2025
+
+---
+
+## 🎯 Features Checklist
+
+### Backend (Flask)
+- [x] Connects to MySQL
+- [x] Login/Logout with JWT
+- [x] Complete CRUD for vacations (Admin)
+- [x] Like system
+- [x] 4 Statistics endpoints (Admin only)
+- [x] Authentication and authorization
+- [x] Image upload and serving
+
+### Frontend (React)
+- [x] Home Page
+- [x] Login/Register
+- [x] Vacations Page (with likes)
+- [x] Add/Edit Vacation (Admin)
+- [x] Statistics Dashboard (Admin)
+- [x] About Page
+- [x] Navigation with routing
+- [x] 404 Page Not Found
+
+### Docker
+- [x] Flask Dockerfile
+- [x] React Dockerfile (multi-stage)
+- [x] Docker Compose
+- [x] Containerized MySQL
+- [x] Data persistence
+- [x] Healthchecks
+
+### Documentation
+- [x] Complete README
+- [x] Installation instructions
+- [x] Test users
+- [x] Troubleshooting
+- [x] Database export
+
+---
+
+**Project completed and ready for submission! 🎉**

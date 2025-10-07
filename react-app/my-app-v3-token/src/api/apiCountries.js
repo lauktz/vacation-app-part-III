@@ -1,6 +1,4 @@
-import { getAuthToken, getAuthHeaders } from './api';
-
-const API_URL = "http://localhost:5003";
+import { getAuthToken, getAuthHeaders, API_URL } from './api';
 
 export const getCountries = async () => {
   try {

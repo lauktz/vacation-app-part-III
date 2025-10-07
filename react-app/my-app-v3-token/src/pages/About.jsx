@@ -2,23 +2,24 @@
 import React from 'react';
 import { Box, Typography, Container, Paper, Grid, Avatar, Divider } from '@mui/material';
 import { Group, Public, Star } from '@mui/icons-material';
+import { API_URL } from '../api/api';
 
 const team = [
     {
         name: 'Liam Ben David',
         role: 'Co-Lead Developer',
-        avatar: 'http://localhost:5003/images/liam.jpg',
+        avatar: `${API_URL}/images/liam.jpg`,
     },
     {
         name: 'Laura Katz',
         role: 'Co-Lead Developer',
-        avatar: 'http://localhost:5003/images/laura.webp',
+        avatar: `${API_URL}/images/laura.webp`,
     }
 ];
 
 const gallery = [
-    'http://localhost:5003/images/portugal.avif',
-    'http://localhost:5003/images/venice.webp'
+    `${API_URL}/images/portugal.avif`,
+    `${API_URL}/images/venice.webp`
 ];
 
 const About = () => {

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5003";
+import { API_URL } from './api';
 import { getAuthHeaders } from "./apiVacations";
 
 export const likeVacation = async (user_id, vacation_id) => {

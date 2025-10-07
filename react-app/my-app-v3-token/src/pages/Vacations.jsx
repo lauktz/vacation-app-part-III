@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getVacations } from '../api/apiVacations';
+import { getVacations, deleteVacation } from '../api/apiVacations';
 import { likeVacation, unlikeVacation, getUserLikes } from '../api/apiLikes';
 import { getLikesCount } from '../api/apiLikesCount';
 import { useUser } from '../contexts/Context';
@@ -24,9 +24,12 @@ import {
     MenuItem,
     Chip
 } from '@mui/material';
-import { BeachAccess, CalendarMonth, Place, Favorite, FavoriteBorder, Search, Terrain, Museum, SportsSoccer, Restaurant, FlightTakeoff } from '@mui/icons-material';
+import { BeachAccess, CalendarMonth, Place, Favorite, FavoriteBorder, Search, Terrain, Museum, SportsSoccer, Restaurant, FlightTakeoff, Add, Edit, Delete } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import { API_URL } from '../api/api';
 
 const Vacations = () => {
+    const navigate = useNavigate();
     const [vacations, setVacations] = useState([]);
     const [filteredVacations, setFilteredVacations] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -166,15 +169,62 @@ const Vacations = () => {
         } catch {}
     };
 
+    const handleDelete = async (vacation_id, vacationName) => {
+        if (!window.confirm(`Are you sure you want to delete "${vacationName}"? This action cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            await deleteVacation(vacation_id);
+            // Remove from state
+            setVacations((prev) => prev.filter((vac) => vac.vacation_id !== vacation_id));
+            setFilteredVacations((prev) => prev.filter((vac) => vac.vacation_id !== vacation_id));
+            // Show success message
+            alert('Vacation deleted successfully!');
+        } catch (error) {
+            alert(`Failed to delete vacation: ${error.message}`);
+        }
+    };
+
     return (
         <Box sx={{ minHeight: '100vh', background: 'linear-gradient(135deg, #e3f2fd 0%, #fff 100%)', py: 6, px: 3 }}>
             <Box sx={{ maxWidth: '1400px', mx: 'auto' }}>
-                <Typography variant="h3" component="h1" align="center" fontWeight={700} gutterBottom>
-                    Vacations
-                </Typography>
-                <Typography variant="h6" align="center" color="text.secondary" mb={4}>
-                    Explore our amazing vacation destinations!
-                </Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Box sx={{ flex: 1 }}>
+                        <Typography variant="h3" component="h1" align="center" fontWeight={700} gutterBottom>
+                            Vacations
+                        </Typography>
+                        <Typography variant="h6" align="center" color="text.secondary">
+                            Explore our amazing vacation destinations!
+                        </Typography>
+                    </Box>
+                    {isAdmin && (
+                        <Button
+                            variant="contained"
+                            color="success"
+                            size="large"
+                            startIcon={<Add />}
+                            onClick={() => navigate('/add-vacation')}
+                            sx={{
+                                position: 'absolute',
+                                right: 24,
+                                top: 100,
+                                borderRadius: 3,
+                                px: 3,
+                                py: 1.5,
+                                fontWeight: 600,
+                                boxShadow: 4,
+                                '&:hover': {
+                                    boxShadow: 6,
+                                    transform: 'translateY(-2px)',
+                                },
+                                transition: 'all 0.2s',
+                            }}
+                        >
+                            Add Vacation
+                        </Button>
+                    )}
+                </Box>
 
                 {/* Search and Filter Bar */}
                 <Box sx={{ mb: 4, maxWidth: 800, mx: 'auto' }}>
@@ -309,7 +359,7 @@ const Vacations = () => {
                                     <Box sx={{ position: 'relative', width: '100%', pt: '56.25%' /* 16:9 aspect ratio */ }}>
                                         <CardMedia
                                             component="img"
-                                            image={vac.image_filename.startsWith('http') ? vac.image_filename : `http://localhost:5003/images/${vac.image_filename}`}
+                                            image={vac.image_filename.startsWith('http') ? vac.image_filename : `${API_URL}/images/${vac.image_filename}`}
                                             alt={vac.destination || 'Vacation'}
                                             sx={{
                                                 position: 'absolute',
@@ -361,25 +411,53 @@ const Vacations = () => {
                                         </Typography>
                                     </Box>
                                 </CardContent>
-                                <CardActions sx={{ mt: 'auto', justifyContent: 'flex-end' }}>
-                                    {isAuthenticated && user && user.user_id && !isAdmin && (
-                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            {likes.includes(vac.vacation_id) ? (
-                                                <Favorite
-                                                    sx={{ color: 'error.main', cursor: 'pointer', fontSize: 28 }}
-                                                    onClick={() => handleUnlike(vac.vacation_id)}
-                                                />
-                                            ) : (
-                                                <FavoriteBorder
-                                                    sx={{ color: 'error.main', cursor: 'pointer', fontSize: 28 }}
-                                                    onClick={() => handleLike(vac.vacation_id)}
-                                                />
-                                            )}
-                                        </Box>
+                                <CardActions sx={{ mt: 'auto', justifyContent: 'space-between', px: 2, pb: 2 }}>
+                                    <Box sx={{ display: 'flex', gap: 1 }}>
+                                        {isAdmin && (
+                                            <>
+                                                <Button
+                                                    variant="outlined"
+                                                    color="primary"
+                                                    size="small"
+                                                    startIcon={<Edit />}
+                                                    onClick={() => navigate(`/edit-vacation/${vac.vacation_id}`)}
+                                                    sx={{ borderRadius: 2 }}
+                                                >
+                                                    Edit
+                                                </Button>
+                                                <Button
+                                                    variant="outlined"
+                                                    color="error"
+                                                    size="small"
+                                                    startIcon={<Delete />}
+                                                    onClick={() => handleDelete(vac.vacation_id, vac.description || vac.destination)}
+                                                    sx={{ borderRadius: 2 }}
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </>
+                                        )}
+                                        {isAuthenticated && user && user.user_id && !isAdmin && (
+                                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                                {likes.includes(vac.vacation_id) ? (
+                                                    <Favorite
+                                                        sx={{ color: 'error.main', cursor: 'pointer', fontSize: 28 }}
+                                                        onClick={() => handleUnlike(vac.vacation_id)}
+                                                    />
+                                                ) : (
+                                                    <FavoriteBorder
+                                                        sx={{ color: 'error.main', cursor: 'pointer', fontSize: 28 }}
+                                                        onClick={() => handleLike(vac.vacation_id)}
+                                                    />
+                                                )}
+                                            </Box>
+                                        )}
+                                    </Box>
+                                    {!isAdmin && (
+                                        <Button variant="contained" color="primary" size="small" sx={{ borderRadius: 2 }}>
+                                            Book Now
+                                        </Button>
                                     )}
-                                    <Button variant="contained" color="primary" size="small" sx={{ ml: 1 }}>
-                                        Book Now
-                                    </Button>
                                 </CardActions>
                             </Card>
                         </Box>

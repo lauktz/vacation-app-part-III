@@ -18,6 +18,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import FlightIcon from '@mui/icons-material/Flight';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
+import BarChartIcon from '@mui/icons-material/BarChart';
 
 const NavBar = () => {
   const navigate = useNavigate();
@@ -76,50 +77,14 @@ const NavBar = () => {
               Vacations
             </Button>
             {isAdmin && (
-              <>
-                <Button
-                  component={RouterLink}
-                  to="/add-vacation"
-                  variant="contained"
-                  sx={{
-                    ml: 2,
-                    backgroundColor: 'white',
-                    color: 'primary.main',
-                    fontWeight: 700,
-                    borderRadius: 2,
-                    textTransform: 'uppercase',
-                    letterSpacing: 0.5,
-                    boxShadow: 'none',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255,255,255,0.92)',
-                      boxShadow: 'none'
-                    },
-                  }}
-                >
-                  Add Vacation
-                </Button>
-                <Button
-                  component={RouterLink}
-                  to="/edit-vacation/1" // Example link, should be dynamic in real app
-                  variant="contained"
-                  sx={{
-                    ml: 1,
-                    backgroundColor: 'white',
-                    color: 'primary.main',
-                    fontWeight: 700,
-                    borderRadius: 2,
-                    textTransform: 'uppercase',
-                    letterSpacing: 0.5,
-                    boxShadow: 'none',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255,255,255,0.92)',
-                      boxShadow: 'none'
-                    },
-                  }}
-                >
-                  Edit Vacation
-                </Button>
-              </>
+              <Button
+                color="inherit"
+                component={RouterLink}
+                to="/statistics"
+                startIcon={<BarChartIcon />}
+              >
+                Statistics
+              </Button>
             )}
           </Box>
 
